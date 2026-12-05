@@ -282,3 +282,43 @@ def test_second_demarrage_prend_le_port_suivant_et_stop_arrete_les_deux(env_plag
     assert "un autre serveur pap tourne déjà" in sortie
     assert f"http://localhost:{debut + 1}/liste" in sortie
     assert second.returncode == 0
+
+
+def _arreter_et_lire(env: dict[str, str], processus: subprocess.Popen[str]) -> str:
+    _script(env, "--stop")
+    sortie, _ = processus.communicate(timeout=30)
+    return sortie
+
+
+def _empreinte(dossier: Path) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for p in dossier.iterdir() if p.is_file()}
+
+
+def test_sans_pap_donnees_le_serveur_ecrit_dans_data_dev(env):
+    del env["PAP_DONNEES"]
+    env.pop("PAP_ARBITRAGES", None)
+    avant = _empreinte(RACINE / "data" / "processed")
+
+    processus = _demarrer(env)
+    sortie = _arreter_et_lire(env, processus)
+
+    assert "données de développement : data/dev" in sortie
+    assert (RACINE / "data" / "dev").is_dir()
+    assert _empreinte(RACINE / "data" / "processed") == avant
+
+
+def test_pap_donnees_de_l_environnement_l_emporte(env, tmp_path):
+    processus = _demarrer(env)
+    sortie = _arreter_et_lire(env, processus)
+
+    assert f"données de développement : {env['PAP_DONNEES']}" in sortie
+
+
+def test_arbitrages_restent_ceux_du_depot_par_defaut(env):
+    del env["PAP_DONNEES"]
+    env.pop("PAP_ARBITRAGES", None)
+
+    processus = _demarrer(env)
+    sortie = _arreter_et_lire(env, processus)
+
+    assert "arbitrages : data/processed/arbitrages.csv" in sortie
