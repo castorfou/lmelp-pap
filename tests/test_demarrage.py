@@ -303,11 +303,11 @@ def test_sans_pap_donnees_le_serveur_ecrit_dans_data_dev(env):
     sortie = _arreter_et_lire(env, processus)
 
     assert "données de développement : data/dev" in sortie
-    assert (RACINE / "data" / "dev").is_dir()
+    assert (RACINE / "data" / "dev" / "emissions.csv").is_file()
     assert _empreinte(RACINE / "data" / "processed") == avant
 
 
-def test_pap_donnees_de_l_environnement_l_emporte(env, tmp_path):
+def test_pap_donnees_de_l_environnement_l_emporte(env):
     processus = _demarrer(env)
     sortie = _arreter_et_lire(env, processus)
 
