@@ -21,21 +21,21 @@
     --fond: #f6f5f1; --carte: #fff; --texte: #1f2328; --doux: #6b6f76; --trait: #dedcd5;
     --entete: #24292f; --entete-texte: #fff; --entete-doux: #aab; --ligne: #f0eee8; --vise: #24292f;
     --sans: #b9b4a8; --localise: #d9a441; --telechargeable: #e07b39; --rapatrie: #6aa7d8;
-    --qualifie: #2f6fb2; --valide: #2a9d8f; --lmelp: #3c7d3a;
+    --qualifie: #2f6fb2; --valide: #2a9d8f; --lmelp: #3c7d3a; --recule: #b3261e;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --fond: #14171c; --carte: #1d2128; --texte: #e6e8eb; --doux: #9aa1ab; --trait: #2e333b;
       --entete: #0d1014; --entete-doux: #8a93a0; --ligne: #262b33; --vise: #e6e8eb;
-      --qualifie: #5b93d6; --lmelp: #58a855;
+      --qualifie: #5b93d6; --lmelp: #58a855; --recule: #e5645a;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --fond: #14171c; --carte: #1d2128; --texte: #e6e8eb; --doux: #9aa1ab; --trait: #2e333b;
     --entete: #0d1014; --entete-doux: #8a93a0; --ligne: #262b33; --vise: #e6e8eb;
-    --qualifie: #5b93d6; --lmelp: #58a855;
+    --qualifie: #5b93d6; --lmelp: #58a855; --recule: #e5645a;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -128,6 +128,12 @@
   tr.fiche dd.description { white-space: pre-wrap; }
   tr.fiche a { color: var(--qualifie); }
   tr.ecoute .lecteur, tr.ecoute .verdict { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  tr.ecoute .lecteur { flex-direction: column; align-items: stretch; gap: 2px; }
+  tr.ecoute .commandes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  tr.ecoute .commandes button.arriere { color: var(--recule); border-color: var(--recule); }
+  tr.ecoute .commandes button.avant { color: var(--lmelp); border-color: var(--lmelp); }
+  tr.ecoute .commandes button.fin { opacity: .6; }
+  tr.ecoute .nom-fichier { overflow-wrap: anywhere; }
   tr.ecoute audio { flex: 1; min-width: 280px; height: 36px; }
   tr.ecoute .radiofrance { margin: 6px 0; display: grid; gap: 2px; }
   tr.ecoute .radiofrance a { color: var(--qualifie); justify-self: start; }
@@ -304,9 +310,10 @@ function afficherRefus(racine) {
 const urlAudio = f => "/audios/" + f.split("/").map(encodeURIComponent).join("/");
 function lecteur(e, colonnesN) {
   const corps = e.fichier
-    ? `<audio controls preload="metadata" src="${esc(urlAudio(e.fichier))}"></audio>
-       <button data-saut="-30">−30 s</button><button data-saut="30">+30 s</button>
-       <span class="doux">${esc(e.fichier)}</span>`
+    ? `<div class="commandes"><audio controls preload="metadata" src="${esc(urlAudio(e.fichier))}"></audio>
+       <button class="arriere" data-saut="-30">−30 s</button><button class="arriere fin" data-saut="-10">−10 s</button>
+       <button class="avant fin" data-saut="10">+10 s</button><button class="avant" data-saut="30">+30 s</button></div>
+       <div class="doux nom-fichier">${esc(e.fichier)}</div>`
     : `<span class="echec">aucun fichier écoutable pour cette émission</span>`;
   return `<tr class="ecoute"><td colspan="${colonnesN}"><div class="lecteur">${corps}</div>
     ${radiofrance(e)}

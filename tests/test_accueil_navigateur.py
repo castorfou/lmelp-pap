@@ -735,6 +735,25 @@ def test_sans_donnees_de_l_api_un_message_et_l_ecoute_reste_possible(
     assert page.get_by_role("button", name="Favorable").is_enabled()
 
 
+def test_le_nom_du_fichier_est_sous_le_lecteur_qui_prend_la_largeur(
+    navigateur: Any,
+) -> None:
+    page, _ = _ecouter(navigateur, {"statut": "introuvable", "diffusion": None})
+    audio = page.locator("tr.ecoute audio").bounding_box()
+    nom = page.locator("tr.ecoute .lecteur .nom-fichier").bounding_box()
+    cellule = page.locator("tr.ecoute td").bounding_box()
+    assert nom["y"] >= audio["y"] + audio["height"]
+    assert audio["width"] > cellule["width"] / 2
+
+
+def test_les_boutons_de_saut_vont_de_30_s_en_arriere_a_30_s_en_avant(
+    navigateur: Any,
+) -> None:
+    page, _ = _ecouter(navigateur, {"statut": "introuvable", "diffusion": None})
+    boutons = page.locator("tr.ecoute .commandes button")
+    assert boutons.all_inner_texts() == ["−30 s", "−10 s", "+10 s", "+30 s"]
+
+
 # --- mettre à disposition de lmelp ------------------------------------------
 
 
