@@ -15,8 +15,13 @@
 # --stop, --restart et --status le relisent. Un serveur pap absent du fichier
 # (lancé à la main, ou par un second démarrage) est retrouvé par son port.
 #
+# Données : PAP_DONNEES vaut data/dev par défaut (dossier créé s'il manque,
+# ignoré par git), pour ne pas réécrire les CSV versionnés de data/processed.
+# PAP_ARBITRAGES vaut data/processed/arbitrages.csv par défaut.
+#
 # Variables : PAP_PORT, PAP_PLAGE_PORTS, PAP_HOTE (127.0.0.1), PAP_DEV_PORTS
-# (chemin du fichier), et les PAP_* lues par lmelp-pap (PAP_CACHE…).
+# (chemin du fichier), PAP_DONNEES, PAP_ARBITRAGES, et les autres PAP_* lues
+# par lmelp-pap (PAP_CACHE…).
 
 set -euo pipefail
 
@@ -243,6 +248,14 @@ nettoyer() {
 trap nettoyer INT TERM HUP
 
 cd "$RACINE"
+# Le serveur de développement écrit dans data/dev (ignoré par git), pas dans
+# data/processed, dont les CSV ne sont publiés que par le NAS (ADR 0004). Les
+# arbitrages, décisions humaines versionnées, restent ceux de data/processed.
+export PAP_DONNEES="${PAP_DONNEES:-data/dev}"
+export PAP_ARBITRAGES="${PAP_ARBITRAGES:-data/processed/arbitrages.csv}"
+mkdir -p "$PAP_DONNEES"
+log "données de développement : $PAP_DONNEES"
+log "arbitrages : $PAP_ARBITRAGES"
 log "démarrage de pap sur $HOTE:$PORT…"
 # setsid : le serveur a son propre groupe de processus, qu'arreter_groupe
 # arrête d'un coup sans toucher au shell appelant.

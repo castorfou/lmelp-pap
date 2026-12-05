@@ -139,6 +139,7 @@ dmypy.json
 *.pkl
 data/raw/*
 data/processed/*
+data/dev/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 # Liste des émissions : livrable versionné (ADR 0001)
